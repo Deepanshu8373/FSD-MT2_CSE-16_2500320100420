@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7fb">
+    <title>Storefront | Product & Cart Manager</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span>Storefront<span class="brand-caption">MANAGEMENT</span></span>
+      </a>
+      <div class="server-status"><span class="status-dot"></span> Local server</div>
+    </header>
+
+    <main class="page">
+      <section class="intro">
+        <div>
+          <p class="eyebrow">STORE ADMINISTRATION</p>
+          <h1>Product &amp; Cart Manager</h1>
+          <p class="intro-copy">Manage your catalog and customer shopping carts in one place.</p>
+        </div>
+      </section>
+
+      <nav class="tabs" aria-label="Management sections">
+        <button class="tab active" type="button" data-tab="products" aria-selected="true">
+          Products <span class="tab-count" id="product-count">0</span>
+        </button>
+        <button class="tab" type="button" data-tab="cart" aria-selected="false">Shopping cart</button>
+      </nav>
+
+      <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+      <section class="panel active" id="products-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">YOUR CATALOG</p>
+            <h2>Products</h2>
+          </div>
+          <span class="muted" id="catalog-summary">Manage products available to customers</span>
+        </div>
+
+        <form class="card product-form" id="product-form">
+          <div class="form-heading">
+            <div>
+              <h3 id="product-form-title">Add a product</h3>
+              <p class="muted">Fields marked with * are required.</p>
+            </div>
+            <button class="text-button" type="button" id="cancel-edit" hidden>Cancel edit</button>
+          </div>
+          <input id="product-id" type="hidden">
+          <div class="form-grid">
+            <label>
+              Product name *
+              <input id="product-name" name="productName" type="text" maxlength="120" placeholder="e.g. Wireless headphones" required>
+            </label>
+            <label>
+              Category *
+              <input id="product-category" name="category" type="text" maxlength="80" placeholder="e.g. Electronics" required>
+            </label>
+            <label>
+              Price *
+              <span class="input-affix"><span>$</span><input id="product-price" name="price" type="number" min="0.01" step="0.01" placeholder="0.00" required></span>
+            </label>
+            <label>
+              Stock *
+              <input id="product-stock" name="stock" type="number" min="0" step="1" placeholder="0" required>
+            </label>
+            <label class="wide">
+              Description
+              <textarea id="product-description" name="description" rows="2" maxlength="500" placeholder="A short description of the product"></textarea>
+            </label>
+          </div>
+          <div class="form-actions">
+            <button class="button primary" id="save-product" type="submit">Add product</button>
+          </div>
+        </form>
+
+        <div class="product-list-heading">
+          <h3>Catalog</h3>
+          <button class="button secondary small" type="button" id="refresh-products">Refresh</button>
+        </div>
+        <div class="product-grid" id="product-list" aria-live="polite"></div>
+      </section>
+
+      <section class="panel" id="cart-panel" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">CUSTOMER ORDERS</p>
+            <h2>Shopping cart</h2>
+          </div>
+          <span class="muted">Look up and update a customer's cart</span>
+        </div>
+
+        <form class="card lookup-form" id="cart-lookup">
+          <label for="cart-user">Customer username</label>
+          <div class="lookup-controls">
+            <input id="cart-user" name="userName" type="text" maxlength="100" placeholder="Enter a username" required>
+            <button class="button primary" type="submit">View cart</button>
+          </div>
+        </form>
+        <div class="cart-results" id="cart-list" aria-live="polite">
+          <div class="empty-state">
+            <span class="empty-icon" aria-hidden="true">◎</span>
+            <h3>Find a customer's cart</h3>
+            <p>Enter a username above to view and manage their items.</p>
+          </div>
+        </div>
+      </section>
+
+      <footer>Product &amp; Cart Manager <span>·</span> Running locally on port 3005</footer>
+    </main>
+    <script src="/app.js" defer></script>
+  </body>
+</html>

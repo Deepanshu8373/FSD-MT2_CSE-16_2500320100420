@@ -1,10 +1,14 @@
 const express = require("express");
+const path = require("node:path");
 
 const app = express();
 app.use(express.json());
+app.use(express.static(path.join(__dirname, "public")));
 
 let products = [];
 let nextId = 1;
+let cartItems = [];
+let nextCartItemId = 1;
 
 function validateProduct(body, isUpdate = false) {
   const errors = [];
@@ -37,6 +41,10 @@ function validateProduct(body, isUpdate = false) {
 
 function findProductIndex(id) {
   return products.findIndex((product) => product.id === id);
+}
+
+function validateQuantity(quantity) {
+  return typeof quantity === "number" && Number.isFinite(quantity) && quantity > 0;
 }
 
 app.post("/api/products", (req, res) => {
@@ -112,6 +120,74 @@ app.delete("/api/products/:id", (req, res) => {
   return res.status(200).json({ message: "Product deleted successfully", product: deleted });
 });
 
+app.post("/api/cart", (req, res) => {
+  const userName =
+    typeof req.body.userName === "string" ? req.body.userName.trim() : "";
+  const productId =
+    req.body.productId === undefined || req.body.productId === null
+      ? ""
+      : String(req.body.productId);
+  const errors = [];
+
+  if (!userName) errors.push("userName is mandatory");
+  if (!productId) errors.push("productId is mandatory");
+  if (!validateQuantity(req.body.quantity)) {
+    errors.push("quantity must be greater than zero");
+  }
+  if (errors.length > 0) {
+    return res.status(400).json({ message: "Validation failed", errors });
+  }
+
+  if (findProductIndex(productId) === -1) {
+    return res.status(404).json({ message: "Product not found" });
+  }
+
+  const cartItem = {
+    id: String(nextCartItemId++),
+    userName,
+    productId,
+    quantity: req.body.quantity,
+    addedAt: new Date(),
+  };
+  cartItems.push(cartItem);
+  return res.status(201).json(cartItem);
+});
+
+app.get("/api/cart/:userName", (req, res) => {
+  const userName = req.params.userName.trim();
+  return res
+    .status(200)
+    .json(cartItems.filter((item) => item.userName === userName));
+});
+
+app.put("/api/cart/:id", (req, res) => {
+  const index = cartItems.findIndex((item) => item.id === req.params.id);
+  if (index === -1) {
+    return res.status(404).json({ message: "Cart item not found" });
+  }
+  if (!validateQuantity(req.body.quantity)) {
+    return res.status(400).json({
+      message: "Validation failed",
+      errors: ["quantity must be greater than zero"],
+    });
+  }
+
+  cartItems[index] = { ...cartItems[index], quantity: req.body.quantity };
+  return res.status(200).json(cartItems[index]);
+});
+
+app.delete("/api/cart/:id", (req, res) => {
+  const index = cartItems.findIndex((item) => item.id === req.params.id);
+  if (index === -1) {
+    return res.status(404).json({ message: "Cart item not found" });
+  }
+
+  const [deleted] = cartItems.splice(index, 1);
+  return res
+    .status(200)
+    .json({ message: "Cart item removed successfully", item: deleted });
+});
+
 app.use((req, res) => {
   res.status(404).json({ message: "Route not found" });
 });
@@ -119,6 +195,8 @@ app.use((req, res) => {
 function resetProducts() {
   products = [];
   nextId = 1;
+  cartItems = [];
+  nextCartItemId = 1;
 }
 
 module.exports = { app, resetProducts };

@@ -7,6 +7,16 @@ test.beforeEach(() => {
   resetProducts();
 });
 
+test("serves the local management UI and its assets", async () => {
+  const page = await request(app).get("/");
+  assert.equal(page.status, 200);
+  assert.match(page.headers["content-type"], /text\/html/);
+
+  const script = await request(app).get("/app.js");
+  assert.equal(script.status, 200);
+  assert.match(script.headers["content-type"], /javascript/);
+});
+
 test("creates a product and lists it", async () => {
   const created = await request(app).post("/api/products").send({
     productName: "Laptop",
@@ -68,4 +78,53 @@ test("gets, updates, and deletes a product", async () => {
 
   const missing = await request(app).get(`/api/products/${id}`);
   assert.equal(missing.status, 404);
+});
+
+test("adds, lists, updates, and removes a user's cart item", async () => {
+  const product = await request(app).post("/api/products").send({
+    productName: "Headphones",
+    category: "Electronics",
+    price: 2500,
+    stock: 12,
+  });
+
+  const added = await request(app).post("/api/cart").send({
+    userName: "alex",
+    productId: product.body.id,
+    quantity: 2,
+  });
+  assert.equal(added.status, 201);
+  assert.equal(added.body.productId, product.body.id);
+  assert.ok(added.body.addedAt);
+
+  const listed = await request(app).get("/api/cart/alex");
+  assert.equal(listed.status, 200);
+  assert.equal(listed.body.length, 1);
+
+  const updated = await request(app)
+    .put(`/api/cart/${added.body.id}`)
+    .send({ quantity: 3 });
+  assert.equal(updated.status, 200);
+  assert.equal(updated.body.quantity, 3);
+
+  const removed = await request(app).delete(`/api/cart/${added.body.id}`);
+  assert.equal(removed.status, 200);
+  assert.equal((await request(app).get("/api/cart/alex")).body.length, 0);
+});
+
+test("rejects invalid cart items and unknown products", async () => {
+  const invalid = await request(app).post("/api/cart").send({
+    userName: "",
+    productId: "missing",
+    quantity: 0,
+  });
+  assert.equal(invalid.status, 400);
+  assert.equal(invalid.body.errors.length, 2);
+
+  const unknownProduct = await request(app).post("/api/cart").send({
+    userName: "alex",
+    productId: "missing",
+    quantity: 1,
+  });
+  assert.equal(unknownProduct.status, 404);
 });
